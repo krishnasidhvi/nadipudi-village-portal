@@ -1,12 +1,12 @@
 {
-  "fetchedAt": "2026-12-12T13:17:14.691Z",
+  "fetchedAt": "2026-12-13T06:55:28.269Z",
   "source": "Central Water Commission flood forecast system",
   "sourceUrl": "https://ffs.india-water.gov.in/",
   "station": "Dowlaiswaram (Sir Arthur Cotton Barrage), Godavari",
   "stationCode": "028-LGDHYD",
   "unit": "metres",
   "latest": {
-    "time": "2026-12-12T13:00:00+05:30",
+    "time": "2026-12-12T18:00:00+05:30",
     "level": 13.99
   },
   "thresholds": {
@@ -16,10 +16,6 @@
     "highestRecordedDate": "1986-08-16"
   },
   "readings": [
-    {
-      "time": "2026-11-26T18:00:00+05:30",
-      "level": 13.99
-    },
     {
       "time": "2026-11-27T08:00:00+05:30",
       "level": 13.99
@@ -206,6 +202,10 @@
     },
     {
       "time": "2026-12-12T13:00:00+05:30",
+      "level": 13.99
+    },
+    {
+      "time": "2026-12-12T18:00:00+05:30",
       "level": 13.99
     }
   ]
