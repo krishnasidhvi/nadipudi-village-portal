@@ -58,8 +58,12 @@ async function get(url) {
         headers: { "User-Agent": USER_AGENT, Accept: "application/json, application/xml, text/xml, */*" },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      // HTTP errors are a real answer from the server; retrying won't help.
-      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status} from ${host}`), { final: true });
+      // Rate limiting (429) and server errors (5xx) are often momentary, so
+      // they are retried; any other HTTP error is a real answer from the server.
+      if (!res.ok) {
+        const transient = res.status === 429 || res.status >= 500;
+        throw Object.assign(new Error(`HTTP ${res.status} from ${host}`), { final: !transient });
+      }
       return res;
     } catch (err) {
       if (err.final || attempt >= RETRY_DELAYS_MS.length) {
@@ -93,7 +97,12 @@ async function fetchMandi() {
   if (!Array.isArray(json.records)) throw new Error(json.message || "no records array in response");
   if (json.records.length === 0) throw new Error("no West Godavari markets reported today");
 
-  const records = json.records
+  // The site shows paddy prices only; the district filter alone can also
+  // return other commodities (banana, coconut, vegetables...).
+  const paddy = json.records.filter((r) => /paddy/i.test(r.commodity));
+  if (paddy.length === 0) throw new Error("no paddy prices among today's West Godavari reports");
+
+  const records = paddy
     .map((r) => ({
       market: r.market,
       commodity: r.commodity,
@@ -126,7 +135,7 @@ async function fetchMandi() {
     source: "Agmarknet daily mandi prices, via data.gov.in",
     sourceUrl: "https://www.data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi",
     unit: "INR per quintal",
-    truncated: Number(json.total) > records.length,
+    truncated: Number(json.total) > json.records.length,
     records,
     history: [...history.values()]
       .filter((h) => keep.has(h.date))
@@ -201,32 +210,81 @@ async function fetchRiver() {
   console.log(`[river] level ${series[series.length - 1].level} m at ${series[series.length - 1].time}`);
 }
 
-function xmlText(block, tag) {
-  const m = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`));
-  if (!m) return "";
-  return m[1]
+function decodeEntities(s) {
+  return s
     .replace(/^<!\[CDATA\[|\]\]>$/g, "")
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
     .trim();
 }
 
-async function fetchAlerts() {
-  const xml = await (await get(SACHET_FEED)).text();
-  const items = xml.match(/<item>[\s\S]*?<\/item>/g);
-  if (!items) throw new Error("feed had no items (format may have changed)");
+function xmlText(block, tag) {
+  const m = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`));
+  return m ? decodeEntities(m[1]) : "";
+}
 
-  const alerts = items
-    .map((block) => ({
+// The feed used to be RSS. Since late 2026 the same URL returns an HTML
+// rendering of it instead (whatever the Accept header): each alert is
+//   <dd><a href="...FetchXMLFile?identifier=...">headline</a></dd>
+//   <dt><br><span class="comments">Sun, 13 Dec 2026 09:55:11 GMT</span></dt>
+// Both forms are understood, so the script survives a switch back.
+function parseSachetFeed(body) {
+  const rssItems = body.match(/<item>[\s\S]*?<\/item>/g);
+  if (rssItems) {
+    return rssItems.map((block) => ({
       title: xmlText(block, "title"),
       link: xmlText(block, "link"),
       issuer: (xmlText(block, "author").match(/\(([^)]+)\)/) || [])[1] || "",
-      published: new Date(xmlText(block, "pubDate")).toISOString(),
-    }))
-    .filter((a) => ALERT_PATTERN.test(a.title));
+      published: xmlText(block, "pubDate"),
+    }));
+  }
+  const htmlItems = [
+    ...body.matchAll(
+      /<dd>\s*<a href="([^"]+)">([\s\S]*?)<\/a>\s*<\/dd>\s*<dt>[\s\S]*?<span class="comments">([^<]+)<\/span>/g
+    ),
+  ];
+  return htmlItems.map(([, link, title, date]) => ({
+    title: decodeEntities(title.replace(/\s+/g, " ")),
+    link: decodeEntities(link),
+    issuer: "",
+    published: date.trim(),
+  }));
+}
+
+// The HTML feed no longer names the issuing agency; the alert's own CAP file
+// does (<cap:sender>). Best effort: an alert is still shown without it.
+async function capSender(link) {
+  try {
+    return xmlText(await (await get(link)).text(), "cap:sender");
+  } catch (err) {
+    console.warn(`[alerts] could not read issuer from ${link}: ${err.message}`);
+    return "";
+  }
+}
+
+async function fetchAlerts() {
+  const body = await (await get(SACHET_FEED)).text();
+  const items = parseSachetFeed(body);
+  if (items.length === 0) throw new Error("feed had no items (format may have changed)");
+
+  const alerts = [];
+  for (const item of items) {
+    if (!ALERT_PATTERN.test(item.title)) continue;
+    const published = new Date(item.published);
+    if (Number.isNaN(published.getTime())) {
+      console.warn(`[alerts] skipping alert with unreadable date "${item.published}": ${item.title}`);
+      continue;
+    }
+    alerts.push({
+      title: item.title,
+      link: item.link,
+      issuer: item.issuer || (item.link.includes("FetchXMLFile") ? await capSender(item.link) : ""),
+      published: published.toISOString(),
+    });
+  }
 
   write("alerts.json", {
     fetchedAt: new Date().toISOString(),
