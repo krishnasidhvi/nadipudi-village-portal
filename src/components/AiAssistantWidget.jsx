@@ -207,7 +207,7 @@ export default function AiAssistantWidget({ lang, setActiveTab }) {
               </div>
             </div>
 
-            <button className="ai-close-btn" onClick={() => setIsOpen(false)}>
+            <button className="ai-close-btn" aria-label={isTe ? "మూసివేయండి" : "Close"} onClick={() => setIsOpen(false)}>
               <X size={20} />
             </button>
           </div>
@@ -273,12 +273,13 @@ export default function AiAssistantWidget({ lang, setActiveTab }) {
             <input
               type="text"
               className="ai-input"
+              aria-label={isTe ? "మీ ప్రశ్న" : "Your question"}
               placeholder={isTe ? "మీ ప్రశ్న ఇక్కడ రాయండి..." : "Type your query here..."}
               value={inputMsg}
               onChange={(e) => setInputMsg(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSendMsg()}
             />
-            <button className="ai-send-btn" onClick={() => handleSendMsg()}>
+            <button className="ai-send-btn" aria-label={isTe ? "పంపండి" : "Send"} onClick={() => handleSendMsg()}>
               <Send size={18} />
             </button>
           </div>

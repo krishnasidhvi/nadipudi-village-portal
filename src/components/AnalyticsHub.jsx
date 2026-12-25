@@ -49,6 +49,12 @@ export default function AnalyticsHub({ lang }) {
     ],
   };
 
+  // Screen readers cannot read a chart, so its figures are given as text.
+  const landChartText = landChartData.labels.map((label, i) => `${label}: ${landChartData.datasets[0].data[i]}`).join(", ");
+  const peopleChartText = peopleChartData.datasets
+    .map((set) => `${set.label} — ${peopleChartData.labels.map((label, i) => `${label}: ${num(set.data[i])}`).join(", ")}`)
+    .join("; ");
+
   const stats = [
     { icon: Users, color: "#4ade80", value: num(c.population.total), label: isTe ? "మొత్తం జనాభా" : "Total population" },
     { icon: Home, color: "#38bdf8", value: num(c.households), label: isTe ? "కుటుంబాలు" : "Households" },
@@ -115,7 +121,7 @@ export default function AnalyticsHub({ lang }) {
             </div>
           </div>
           <div style={{ height: "280px", display: "flex", justifyContent: "center", alignItems: "center" }}>
-            <Doughnut data={landChartData} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: LEGEND } }} />
+            <Doughnut aria-label={`${isTe ? "భూమి వినియోగం (హెక్టార్లలో)" : "Land use in hectares"}. ${landChartText}`} data={landChartData} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: LEGEND } }} />
           </div>
           <SourceNote lang={lang} source={src(villageDirectory)} url={villageDirectory.url} />
         </div>
@@ -132,6 +138,7 @@ export default function AnalyticsHub({ lang }) {
           </div>
           <div style={{ height: "280px" }}>
             <Bar
+              aria-label={`${isTe ? "జనాభా, అక్షరాస్యులు, పనిచేసేవారు" : "Population, literates and workers"}. ${peopleChartText}`}
               data={peopleChartData}
               options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: LEGEND }, scales: { x: AXIS, y: AXIS } }}
             />

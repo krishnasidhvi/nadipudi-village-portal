@@ -1,10 +1,12 @@
 import React from "react";
 import { X, Calendar, User, Tag } from "lucide-react";
+import { useDialog } from "../utils/useDialog";
 
 export default function TempleMediaLightbox({ item, onClose, lang }) {
-  if (!item) return null;
-
   const isTe = lang === "te";
+  const dialog = useDialog(!!item, onClose, item ? (isTe ? item.titleTe : item.titleEn) : "");
+
+  if (!item) return null;
 
   return (
     <div
@@ -25,6 +27,7 @@ export default function TempleMediaLightbox({ item, onClose, lang }) {
       onClick={onClose}
     >
       <div
+        {...dialog}
         style={{
           maxWidth: "860px",
           width: "100%",
@@ -71,6 +74,7 @@ export default function TempleMediaLightbox({ item, onClose, lang }) {
 
           <button
             onClick={onClose}
+            aria-label={isTe ? "మూసివేయండి" : "Close"}
             style={{
               background: "rgba(255, 255, 255, 0.1)",
               border: "none",

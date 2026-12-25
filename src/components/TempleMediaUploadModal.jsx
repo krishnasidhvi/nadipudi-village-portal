@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useId } from "react";
 import {
   X,
   Camera,
@@ -17,6 +17,7 @@ import {
   saveLocalMediaItem,
   syncMediaToGitHub
 } from "../utils/templeMediaStorage";
+import { useDialog } from "../utils/useDialog";
 
 export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) {
   const isTe = lang === "te";
@@ -56,6 +57,8 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
   const willPublish = githubToken.trim() !== "";
 
   const fileInputRef = useRef(null);
+  const fieldId = useId();
+  const dialog = useDialog(true, onClose, isTe ? "ఆలయ ఫోటోలు & వీడియోలు చేర్చండి" : "Add temple photos and videos");
 
   // If the form is closed by hand first, the delayed close after saving must
   // not close a form opened since.
@@ -236,6 +239,7 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
       onClick={onClose}
     >
       <div
+        {...dialog}
         className="card"
         style={{
           maxWidth: "600px",
@@ -254,6 +258,7 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
         {/* Close Button */}
         <button
           onClick={onClose}
+          aria-label={isTe ? "మూసివేయండి" : "Close"}
           style={{
             position: "absolute",
             top: "16px",
@@ -334,7 +339,7 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
               padding: "10px",
               borderRadius: "10px",
               border: "none",
-              background: activeMode === "file" ? "#ea580c" : "transparent",
+              background: activeMode === "file" ? "#c2410c" : "transparent",
               color: "#ffffff",
               fontWeight: "700",
               fontSize: "0.88rem",
@@ -356,7 +361,7 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
               padding: "10px",
               borderRadius: "10px",
               border: "none",
-              background: activeMode === "link" ? "#ea580c" : "transparent",
+              background: activeMode === "link" ? "#c2410c" : "transparent",
               color: "#ffffff",
               fontWeight: "700",
               fontSize: "0.88rem",
@@ -386,6 +391,13 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
               />
 
               <div
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" && e.key !== " ") return;
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }}
                 onClick={() => fileInputRef.current?.click()}
                 style={{
                   border: "2px dashed rgba(234, 88, 12, 0.5)",
@@ -463,10 +475,11 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
           {/* Link Mode (YouTube / Drive) */}
           {activeMode === "link" && (
             <div style={{ marginBottom: "20px" }}>
-              <label style={{ display: "block", fontSize: "0.86rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "6px" }}>
+              <label htmlFor={`${fieldId}-link`} style={{ display: "block", fontSize: "0.86rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "6px" }}>
                 {isTe ? "వీడియో లింక్ (యూట్యూబ్ / గూగుల్ డ్రైవ్ / MP4 లింక్):" : "Video URL (YouTube / Google Drive / MP4 Link):"}
               </label>
               <input
+                id={`${fieldId}-link`}
                 type="url"
                 value={linkUrl}
                 onChange={(e) => handleLinkChange(e.target.value)}
@@ -505,10 +518,11 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
           {/* Metadata Fields */}
           <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "20px" }}>
             <div>
-              <label style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
+              <label htmlFor={`${fieldId}-title-te`} style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
                 {isTe ? "శీర్షిక (తెలుగులో లేదా ఆంగ్లంలో ఒకటి తప్పనిసరి):" : "Title (Telugu) — fill in this or the English title:"}
               </label>
               <input
+                id={`${fieldId}-title-te`}
                 type="text"
                 value={titleTe}
                 onChange={(e) => setTitleTe(e.target.value)}
@@ -526,10 +540,11 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
             </div>
 
             <div>
-              <label style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
+              <label htmlFor={`${fieldId}-title-en`} style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
                 {isTe ? "ఆంగ్ల శీర్షిక (Title in English):" : "Title (English):"}
               </label>
               <input
+                id={`${fieldId}-title-en`}
                 type="text"
                 value={titleEn}
                 onChange={(e) => setTitleEn(e.target.value)}
@@ -548,10 +563,11 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
               <div>
-                <label style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
+                <label htmlFor={`${fieldId}-category`} style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
                   {isTe ? "విభాగం:" : "Category:"}
                 </label>
                 <select
+                  id={`${fieldId}-category`}
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   style={{
@@ -572,10 +588,11 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
+                <label htmlFor={`${fieldId}-contributor`} style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
                   {isTe ? "సమర్పించిన వారు:" : "Contributor:"}
                 </label>
                 <input
+                  id={`${fieldId}-contributor`}
                   type="text"
                   value={contributor}
                   onChange={(e) => setContributor(e.target.value)}
@@ -594,10 +611,11 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
             </div>
 
             <div>
-              <label style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
+              <label htmlFor={`${fieldId}-desc`} style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
                 {isTe ? "వివరాలు / భక్తి సందేశం (ఐచ్ఛికం):" : "Description (Optional):"}
               </label>
               <textarea
+                id={`${fieldId}-desc`}
                 value={descTe}
                 onChange={(e) => setDescTe(e.target.value)}
                 rows={2}
@@ -627,6 +645,14 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
             }}
           >
             <div
+              role="button"
+              tabIndex={0}
+              aria-expanded={showGitHubSync}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" && e.key !== " ") return;
+                e.preventDefault();
+                setShowGitHubSync(!showGitHubSync);
+              }}
               onClick={() => setShowGitHubSync(!showGitHubSync)}
               style={{
                 display: "flex",
@@ -654,6 +680,7 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
                 </p>
                 <input
                   type="password"
+                  aria-label="GitHub Personal Access Token"
                   value={githubToken}
                   onChange={(e) => setGithubToken(e.target.value)}
                   placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
@@ -753,7 +780,7 @@ export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) 
                 padding: "12px",
                 borderRadius: "10px",
                 border: "none",
-                background: "linear-gradient(135deg, #ea580c, #c2410c)",
+                background: "linear-gradient(135deg, #c2410c, #9a3412)",
                 color: "#ffffff",
                 fontWeight: "700",
                 cursor: isProcessing ? "not-allowed" : "pointer",

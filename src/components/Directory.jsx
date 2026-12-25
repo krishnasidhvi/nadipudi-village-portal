@@ -8,7 +8,7 @@ export default function Directory({ lang, t }) {
   return (
     <div className="directory-container">
       {/* Emergency Helplines Top Section */}
-      <h3 style={{ marginBottom: "16px", fontSize: "1.25rem", color: "#b91c1c", display: "flex", alignItems: "center", gap: "8px" }}>
+      <h3 style={{ marginBottom: "16px", fontSize: "1.25rem", color: "#f87171", display: "flex", alignItems: "center", gap: "8px" }}>
         🚨 {t.emergencyHelplinesTitle}
       </h3>
 
@@ -41,7 +41,7 @@ export default function Directory({ lang, t }) {
             <a
               href={`tel:${item.number.split("/")[0].trim()}`}
               className="btn-primary"
-              style={{ background: "#b91c1c", alignSelf: "flex-start" }}
+              style={{ background: "#b91c1c", color: "#ffffff", alignSelf: "flex-start" }}
             >
               <PhoneCall size={16} />
               <span>{item.number}</span>

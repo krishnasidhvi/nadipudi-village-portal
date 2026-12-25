@@ -197,7 +197,7 @@ export default function TempleHub({ lang, t, initialAction }) {
                 gap: "8px",
                 padding: "10px 16px",
                 borderRadius: "12px",
-                background: "linear-gradient(135deg, #ea580c, #c2410c)",
+                background: "linear-gradient(135deg, #c2410c, #9a3412)",
                 color: "#ffffff",
                 border: "none",
                 fontWeight: "700",
@@ -284,7 +284,7 @@ export default function TempleHub({ lang, t, initialAction }) {
           >
             <img
               src={selectedGalleryImg}
-              alt="Selected Nadipudi Temple Visual"
+              alt={galleryItems.find((item) => item.img === selectedGalleryImg)?.[isTe ? "titleTe" : "titleEn"]}
               style={{
                 maxWidth: "100%",
                 maxHeight: "440px",
@@ -342,7 +342,9 @@ export default function TempleHub({ lang, t, initialAction }) {
                 />
               </div>
               <div style={{ padding: "6px 8px", background: "rgba(7, 23, 16, 0.95)", fontSize: "0.78rem", fontWeight: "700", textAlign: "center", color: selectedGalleryImg === item.img ? "#f97316" : "#e2e8f0" }}>
-                {isTe ? item.badgeTe : item.badgeEn}
+                <button type="button" aria-pressed={selectedGalleryImg === item.img} style={{ background: "none", border: "none", padding: 0, font: "inherit", color: "inherit", textAlign: "inherit", cursor: "pointer" }}>
+                  {isTe ? item.badgeTe : item.badgeEn}
+                </button>
               </div>
             </div>
           ))}
@@ -367,7 +369,7 @@ export default function TempleHub({ lang, t, initialAction }) {
             <span
               style={{
                 marginLeft: "6px",
-                background: "#ea580c",
+                background: "#c2410c",
                 color: "#ffffff",
                 padding: "2px 7px",
                 borderRadius: "10px",
@@ -526,7 +528,7 @@ export default function TempleHub({ lang, t, initialAction }) {
                   gap: "6px",
                   padding: "8px 16px",
                   borderRadius: "10px",
-                  background: "#ea580c",
+                  background: "#c2410c",
                   border: "none",
                   color: "#ffffff",
                   fontSize: "0.84rem",
@@ -551,7 +553,7 @@ export default function TempleHub({ lang, t, initialAction }) {
                 fontSize: "0.82rem",
                 fontWeight: "600",
                 cursor: "pointer",
-                background: mediaFilter === "all" ? "#ea580c" : "rgba(255, 255, 255, 0.08)",
+                background: mediaFilter === "all" ? "#c2410c" : "rgba(255, 255, 255, 0.08)",
                 color: "#ffffff",
                 border: "1px solid rgba(255, 255, 255, 0.15)"
               }}
@@ -566,7 +568,7 @@ export default function TempleHub({ lang, t, initialAction }) {
                 fontSize: "0.82rem",
                 fontWeight: "600",
                 cursor: "pointer",
-                background: mediaFilter === "video" ? "#ea580c" : "rgba(255, 255, 255, 0.08)",
+                background: mediaFilter === "video" ? "#c2410c" : "rgba(255, 255, 255, 0.08)",
                 color: "#ffffff",
                 border: "1px solid rgba(255, 255, 255, 0.15)",
                 display: "flex",
@@ -585,7 +587,7 @@ export default function TempleHub({ lang, t, initialAction }) {
                 fontSize: "0.82rem",
                 fontWeight: "600",
                 cursor: "pointer",
-                background: mediaFilter === "photo" ? "#ea580c" : "rgba(255, 255, 255, 0.08)",
+                background: mediaFilter === "photo" ? "#c2410c" : "rgba(255, 255, 255, 0.08)",
                 color: "#ffffff",
                 border: "1px solid rgba(255, 255, 255, 0.15)",
                 display: "flex",
@@ -722,7 +724,10 @@ export default function TempleHub({ lang, t, initialAction }) {
                 {/* Card Content Info */}
                 <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", flexGrow: 1 }}>
                   <h4 style={{ fontSize: "1.05rem", color: "#ffffff", marginBottom: "8px", lineHeight: "1.4" }}>
-                    {isTe ? item.titleTe : item.titleEn}
+                    {/* Lets the keyboard open the item; the click reaches the card */}
+                    <button type="button" style={{ background: "none", border: "none", padding: 0, font: "inherit", color: "inherit", textAlign: "inherit", cursor: "pointer" }}>
+                      {isTe ? item.titleTe : item.titleEn}
+                    </button>
                   </h4>
 
                   <div style={{ marginTop: "auto", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.78rem", color: "#94a3b8" }}>
@@ -792,7 +797,7 @@ export default function TempleHub({ lang, t, initialAction }) {
                 style={{
                   padding: "10px 20px",
                   borderRadius: "10px",
-                  background: "#ea580c",
+                  background: "#c2410c",
                   color: "#ffffff",
                   border: "none",
                   fontWeight: "700",

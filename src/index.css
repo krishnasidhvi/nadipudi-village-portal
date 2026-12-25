@@ -578,7 +578,7 @@ body {
 
 .temple-badge-saffron {
   display: inline-block;
-  background: #ea580c;
+  background: #c2410c;
   color: #ffffff;
   font-weight: 700;
   font-size: 0.78rem;
@@ -1205,6 +1205,15 @@ body {
 .leaflet-container .leaflet-popup-content,
 .maplibregl-popup-content {
   color: #0f172a;
+}
+
+/* Links in the map credits are otherwise told apart by colour alone */
+.map3d-canvas .maplibregl-ctrl-attrib a {
+  text-decoration: underline;
+}
+
+[role="dialog"]:focus {
+  outline: none;
 }
 
 .leaflet-container a,

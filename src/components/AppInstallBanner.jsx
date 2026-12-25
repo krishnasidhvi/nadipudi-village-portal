@@ -97,6 +97,7 @@ export default function AppInstallBanner({ lang }) {
         )}
         <button
           onClick={() => setShowBanner(false)}
+          aria-label={isTe ? "మూసివేయండి" : "Close"}
           style={{ background: "transparent", border: "none", color: "white", cursor: "pointer", opacity: 0.8 }}
         >
           <X size={18} />

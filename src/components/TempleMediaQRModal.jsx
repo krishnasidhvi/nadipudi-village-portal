@@ -1,11 +1,14 @@
 import React, { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { X, Copy, Check, Share2, Smartphone, Sparkles } from "lucide-react";
+import { useDialog } from "../utils/useDialog";
 
 export default function TempleMediaQRModal({ isOpen, onClose, lang }) {
   const isTe = lang === "te";
   const [copied, setCopied] = useState(false);
   const [urlMode, setUrlMode] = useState("public"); // "public" or "local"
+
+  const dialog = useDialog(isOpen, onClose, isTe ? "మొబైల్ ఫోన్ QR కోడ్" : "Mobile phone QR code");
 
   if (!isOpen) return null;
 
@@ -45,6 +48,7 @@ export default function TempleMediaQRModal({ isOpen, onClose, lang }) {
       onClick={onClose}
     >
       <div
+        {...dialog}
         className="card"
         style={{
           maxWidth: "540px",
@@ -63,6 +67,7 @@ export default function TempleMediaQRModal({ isOpen, onClose, lang }) {
         {/* Close Button */}
         <button
           onClick={onClose}
+          aria-label={isTe ? "మూసివేయండి" : "Close"}
           style={{
             position: "absolute",
             top: "16px",
@@ -134,6 +139,7 @@ export default function TempleMediaQRModal({ isOpen, onClose, lang }) {
             size={200}
             level="H"
             includeMargin={true}
+            title={isTe ? "ఫోటో అప్‌లోడ్ పేజీ QR కోడ్" : "QR code for the photo upload page"}
           />
           <div style={{ marginTop: "8px", fontSize: "0.75rem", color: "#1e293b", fontWeight: "700", textAlign: "center" }}>
             {urlMode === "public" ? "🌐 Live GitHub Pages Portal" : "💻 Local Dev Server"}
@@ -150,7 +156,7 @@ export default function TempleMediaQRModal({ isOpen, onClose, lang }) {
               fontSize: "0.78rem",
               fontWeight: "600",
               cursor: "pointer",
-              background: urlMode === "public" ? "#ea580c" : "rgba(255, 255, 255, 0.08)",
+              background: urlMode === "public" ? "#c2410c" : "rgba(255, 255, 255, 0.08)",
               color: "#ffffff",
               border: "1px solid rgba(255, 255, 255, 0.15)"
             }}
@@ -165,7 +171,7 @@ export default function TempleMediaQRModal({ isOpen, onClose, lang }) {
               fontSize: "0.78rem",
               fontWeight: "600",
               cursor: "pointer",
-              background: urlMode === "local" ? "#ea580c" : "rgba(255, 255, 255, 0.08)",
+              background: urlMode === "local" ? "#c2410c" : "rgba(255, 255, 255, 0.08)",
               color: "#ffffff",
               border: "1px solid rgba(255, 255, 255, 0.15)"
             }}
@@ -188,7 +194,7 @@ export default function TempleMediaQRModal({ isOpen, onClose, lang }) {
               padding: "10px",
               borderRadius: "10px",
               background: "#25D366",
-              color: "#ffffff",
+              color: "#052e16",
               textDecoration: "none",
               fontWeight: "700",
               fontSize: "0.85rem",
