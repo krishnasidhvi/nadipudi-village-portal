@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from "react";
+import React, { Suspense, useState } from "react";
 import { MapPin, Box, Map as MapIcon, Navigation as NavIcon, Train, Plane, Waves, Mountain, PencilRuler, ExternalLink } from "lucide-react";
 import SourceNote from "./SourceNote";
 import VillageMap2D from "./VillageMap2D";
@@ -17,9 +17,10 @@ import {
 } from "../data/mapData";
 import { adminFacts } from "../data/censusData";
 import { direction, directionsUrl } from "../utils/geo";
+import { lazyPage } from "../utils/lazyPage";
 
 // MapLibre (about 400 KB compressed) is only downloaded when the 3D tab opens.
-const Village3D = lazy(() => import("./Village3D"));
+const Village3D = lazyPage(() => import("./Village3D"));
 
 const km = (n) => `${n.toFixed(1)} km`;
 

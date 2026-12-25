@@ -195,6 +195,8 @@ async function fetchRiver() {
     // CWC timestamps are Indian Standard Time without an offset.
     .map((r) => ({ time: `${r.id.dataTime}+05:30`, level: r.dataValue }))
     .reverse();
+  // Checked before writing: the site cannot be drawn without a latest level.
+  if (series.length === 0) throw new Error("no usable level values in the readings returned");
 
   write("river.json", {
     fetchedAt: new Date().toISOString(),

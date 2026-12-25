@@ -249,8 +249,8 @@ export default function TempleMediaQRModal({ isOpen, onClose, lang }) {
             </li>
             <li>
               {isTe
-                ? "ఫోటో తీయండి లేదా వీడియో ఎంచుకుని 'సమర్పించు' నొక్కండి. క్షణాల్లో పోర్టల్‌లో ప్రత్యక్షమవుతాయి!"
-                : "Snap a photo, choose video, or enter video link and submit!"}
+                ? "ఫోటో తీయండి లేదా వీడియో ఎంచుకుని 'ఆలయ మాలికలో చేర్చు' నొక్కండి. అవి ఆ ఫోన్‌లో మాత్రమే కనిపిస్తాయి."
+                : "Snap a photo, choose a video or enter a video link, then tap 'Add to Gallery'. It will be visible only on that phone."}
             </li>
           </ol>
         </div>

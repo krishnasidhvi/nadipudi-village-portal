@@ -31,7 +31,14 @@ export default function NoticeBoard({ lang, t }) {
           </div>
         </div>
 
-        {alerts.alerts.length === 0 ? (
+        {alerts.alerts.length === 0 && alertsAreStale ? (
+          <p style={{ fontSize: "0.92rem", lineHeight: 1.6, color: "#fbbf24" }}>
+            ⚠{" "}
+            {isTe
+              ? `${formatDateTime(alerts.fetchedAt, lang)} తరువాత హెచ్చరికలను పరిశీలించలేదు. ప్రస్తుతం హెచ్చరికలు ఉన్నాయో లేదో ఈ పేజీ చెప్పలేదు — క్రింద ఉన్న సచేత్ లింక్‌లో చూడండి; అత్యవసరమైతే 112 కు కాల్ చేయండి.`
+              : `Alerts have not been checked since ${formatDateTime(alerts.fetchedAt, lang)}. This page cannot say whether any are active now — use the SACHET link below, or call 112 in an emergency.`}
+          </p>
+        ) : alerts.alerts.length === 0 ? (
           <p style={{ fontSize: "0.92rem" }}>
             ✅{" "}
             {isTe

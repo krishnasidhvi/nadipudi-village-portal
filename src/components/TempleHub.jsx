@@ -492,8 +492,8 @@ export default function TempleHub({ lang, t, initialAction }) {
               </h3>
               <p style={{ fontSize: "0.85rem", color: "#cbd5e1", marginTop: "2px" }}>
                 {isTe
-                  ? "మీ మొబైల్ ఫోన్ నుండి ఫోటోలు & వీడియోలను నేరుగా జతచేయండి — కంప్యూటర్‌తో పనిలేదు!"
-                  : "Directly contribute photos & videos from your phone — no PC needed!"}
+                  ? "మీ ఫోటోలు & వీడియోలను ఈ పరికరంలోని మాలికలో చేర్చుకోండి. అవి ఇతరులకు కనిపించవు."
+                  : "Add your own photos & videos to the gallery on this device. Other visitors will not see them."}
               </p>
             </div>
 
@@ -763,8 +763,8 @@ export default function TempleHub({ lang, t, initialAction }) {
             </h4>
             <p style={{ fontSize: "0.88rem", color: "#cbd5e1", maxWidth: "600px", margin: "0 auto 16px auto" }}>
               {isTe
-                ? "మీ స్మార్ట్‌ఫోన్ కెమెరాతో క్షేత్ర ఉత్సవాలు, రథోత్సవం, అభిషేకం లేదా గోపురం దృశ్యాలను తక్షణమే ఈ వెబ్‌సైట్‌కు సమర్పించండి."
-                : "Easily snap temple rituals, Rathotsavam, or architecture videos directly from your mobile camera."}
+                ? "క్షేత్ర ఉత్సవాలు, రథోత్సవం, అభిషేకం లేదా గోపురం దృశ్యాలను ఈ పరికరంలోని మాలికలో భద్రపరచుకోండి. ఇతరులకు కనిపించవు."
+                : "Keep your photos and videos of temple rituals, Rathotsavam or the gopuram in the gallery on this device. Other visitors will not see them."}
             </p>
             <div style={{ display: "flex", justifyContent: "center", gap: "12px", flexWrap: "wrap" }}>
               <button

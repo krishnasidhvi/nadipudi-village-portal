@@ -193,6 +193,10 @@ export function parseMediaUrl(inputUrl) {
   };
 }
 
+function decodeBase64Json(content) {
+  return JSON.parse(decodeURIComponent(escape(atob(content.replace(/\s/g, "")))));
+}
+
 /**
  * Sync media items directly to GitHub Repository so GitHub Pages auto-updates!
  * Works directly from phone using the owner's GitHub Personal Access Token (stored locally on device).
@@ -230,12 +234,28 @@ export async function syncMediaToGitHub({
   if (getRes.ok) {
     const fileData = await getRes.json();
     sha = fileData.sha;
-    // Decode base64
+    let content = fileData.content;
+    // Above 1 MB GitHub leaves the content out (encoding "none"), so read the
+    // same version of the file through the blobs API, which allows 100 MB.
+    if (fileData.encoding !== "base64" || !content) {
+      const blobRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/blobs/${sha}`, {
+        headers: {
+          Authorization: `Bearer ${cleanToken}`,
+          Accept: "application/vnd.github.v3+json"
+        }
+      });
+      if (!blobRes.ok) throw new Error(`Failed to read the existing gallery from GitHub: ${blobRes.status}`);
+      content = (await blobRes.json()).content;
+    }
+    // Never treat an unreadable gallery as empty: the commit below replaces the
+    // whole file, so that would erase everything already published.
     try {
-      const decodedStr = decodeURIComponent(escape(atob(fileData.content.replace(/\s/g, ""))));
-      currentList = JSON.parse(decodedStr);
+      currentList = decodeBase64Json(content);
     } catch {
-      currentList = [];
+      currentList = null;
+    }
+    if (!Array.isArray(currentList)) {
+      throw new Error("The existing gallery could not be read, so nothing was published.");
     }
   }
 

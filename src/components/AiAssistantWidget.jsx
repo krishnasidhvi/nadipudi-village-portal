@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { HelpCircle, X, Send, Volume2, VolumeX, ArrowRight } from "lucide-react";
 import { penugondaPaddy, river, formatDate, formatDateTime, rupees } from "../utils/liveData";
+import { matchTopic } from "../utils/helpTopics";
 
 // A simple keyword-matched help guide (not an AI model). It answers only from
 // data the site actually holds, and otherwise points to the right page.
@@ -50,10 +51,9 @@ export default function AiAssistantWidget({ lang, setActiveTab }) {
 
   // Keyword matching. Answers quote only real, dated data from the site.
   const generateAnswer = (query) => {
-    const q = query.toLowerCase();
-    const has = (...words) => words.some((w) => q.includes(w));
+    const topic = matchTopic(query);
 
-    if (has("దర్శనం", "ఆలయం", "స్వామి", "పూజ", "temple", "darshan", "timing", "puja", "festival")) {
+    if (topic === "temple") {
       return {
         text: isTe
           ? "దర్శన వేళలు, పూజలు, ఉత్సవాలు మరియు ఆలయానికి చేరుకునే మార్గాలు ఆలయం పేజీలో ఉన్నాయి."
@@ -62,7 +62,7 @@ export default function AiAssistantWidget({ lang, setActiveTab }) {
       };
     }
 
-    if (has("పటం", "మ్యాప్", "దారి", "ఎక్కడ", "దూరం", "బస్సు", "రైలు", "map", "where", "location", "direction", "route", "reach", "distance", "bus", "train", "3d")) {
+    if (topic === "map") {
       return {
         text: isTe
           ? "గ్రామ పటం, 3D గ్రామ నిర్మాణ దృశ్యం, నడిపూడి మరియు ఆలయానికి దారి, సమీప రైల్వే స్టేషన్లు మరియు విమానాశ్రయం దూరాలు పటం పేజీలో ఉన్నాయి."
@@ -71,7 +71,7 @@ export default function AiAssistantWidget({ lang, setActiveTab }) {
       };
     }
 
-    if (has("ధాన్యం", "వరి", "ధర", "మండి", "మార్కెట్", "paddy", "price", "mandi", "market")) {
+    if (topic === "price") {
       const text = penugondaPaddy
         ? isTe
           ? `పెనుగొండ మార్కెట్‌లో ${formatDate(penugondaPaddy.date, lang)} న నివేదించిన ధాన్యం (${penugondaPaddy.variety}) సాధారణ ధర క్వింటాలుకు ${rupees(penugondaPaddy.modal)} (మూలం: Agmarknet). ఇతర మార్కెట్ల ధరలు వ్యవసాయం పేజీలో ఉన్నాయి.`
@@ -82,7 +82,7 @@ export default function AiAssistantWidget({ lang, setActiveTab }) {
       return { text, actionTab: "agri" };
     }
 
-    if (has("వాతావరణ", "వర్షం", "గోదావరి", "నీటిమట్టం", "వరద", "weather", "rain", "river", "godavari", "flood", "barrage")) {
+    if (topic === "weather") {
       return {
         text: isTe
           ? `ధవళేశ్వరం బ్యారేజ్ వద్ద గోదావరి నీటిమట్టం ${river.latest.level.toFixed(2)} మీటర్లు (${formatDateTime(river.latest.time, lang)}, మూలం: CWC). వాతావరణ అంచనా వ్యవసాయం పేజీలో ఉంది.`
@@ -91,7 +91,7 @@ export default function AiAssistantWidget({ lang, setActiveTab }) {
       };
     }
 
-    if (has("ఫోన్", "నంబర్", "అత్యవసర", "అంబులెన్స్", "ఆంబులెన్స్", "పోలీసు", "అధికారి", "సచివాలయం", "contact", "phone", "number", "emergency", "ambulance", "police", "secretar", "directory")) {
+    if (topic === "emergency") {
       return {
         text: isTe
           ? "అత్యవసరం: 112 (అన్ని అత్యవసర సేవలు), 108 (ఆంబులెన్స్), 100 (పోలీసు), 1912 (విద్యుత్). సచివాలయ సిబ్బంది పేర్లు, ఫోన్ నంబర్లు ఇంకా నిర్ధారించబడలేదు — ఏ సేవకు ఎవరిని సంప్రదించాలో డైరెక్టరీ పేజీలో ఉంది."
@@ -100,7 +100,7 @@ export default function AiAssistantWidget({ lang, setActiveTab }) {
       };
     }
 
-    if (has("పథకం", "పథకాల", "తల్లికి", "పింఛ", "రైతు", "scheme", "welfare", "pension", "annadat")) {
+    if (topic === "schemes") {
       return {
         text: isTe
           ? "రైతులు, విద్యార్థులు, పింఛన్లు, గృహ నిర్మాణ పథకాల అర్హతలు, కావలసిన పత్రాలు మరియు అధికారిక దరఖాస్తు లింకులు పథకాల పేజీలో ఉన్నాయి. మొత్తాలు మారుతుంటాయి — అధికారిక పోర్టల్‌లో సరిచూసుకోండి."
@@ -109,7 +109,7 @@ export default function AiAssistantWidget({ lang, setActiveTab }) {
       };
     }
 
-    if (has("ఫిర్యాదు", "సమస్య", "అర్జీ", "grievance", "complain", "spandana", "pgrs")) {
+    if (topic === "grievance") {
       return {
         text: isTe
           ? "ఫిర్యాదులు అధికారిక PGRS / మీ కోసం పోర్టల్ ద్వారా లేదా గ్రామ సచివాలయంలో నమోదు చేయాలి. విధానం ఫిర్యాదుల పేజీలో ఉంది."

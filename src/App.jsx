@@ -1,24 +1,26 @@
-import React, { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Header from "./components/Header";
 import Navigation from "./components/Navigation";
 import AppInstallBanner from "./components/AppInstallBanner";
 import HomeHub from "./components/HomeHub";
 import AiAssistantWidget from "./components/AiAssistantWidget";
 import Footer from "./components/Footer";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { lazyPage } from "./utils/lazyPage";
 import { translations } from "./utils/translations";
 import { isKnownTab, routeForTab, tabFromPath, urlForTab } from "./utils/routes";
 
 // Each page loads its own code on first visit, so the home page stays light
 // on slow mobile connections (charts and the QR library are not needed there).
-const TempleHub = lazy(() => import("./components/TempleHub"));
-const MapHub = lazy(() => import("./components/MapHub"));
-const AgriHub = lazy(() => import("./components/AgriHub"));
-const AnalyticsHub = lazy(() => import("./components/AnalyticsHub"));
-const ElectionHub = lazy(() => import("./components/ElectionHub"));
-const SchemesHub = lazy(() => import("./components/SchemesHub"));
-const NoticeBoard = lazy(() => import("./components/NoticeBoard"));
-const Directory = lazy(() => import("./components/Directory"));
-const SpandanaHub = lazy(() => import("./components/SpandanaHub"));
+const TempleHub = lazyPage(() => import("./components/TempleHub"));
+const MapHub = lazyPage(() => import("./components/MapHub"));
+const AgriHub = lazyPage(() => import("./components/AgriHub"));
+const AnalyticsHub = lazyPage(() => import("./components/AnalyticsHub"));
+const ElectionHub = lazyPage(() => import("./components/ElectionHub"));
+const SchemesHub = lazyPage(() => import("./components/SchemesHub"));
+const NoticeBoard = lazyPage(() => import("./components/NoticeBoard"));
+const Directory = lazyPage(() => import("./components/Directory"));
+const SpandanaHub = lazyPage(() => import("./components/SpandanaHub"));
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -31,8 +33,20 @@ function readLocation() {
   return { tab: tab || "home", action: params.get("action") };
 }
 
+const LANG_KEY = "nadipudi_lang";
+
+// Remembered so a reload (including the automatic one after a deploy) does not
+// switch an English reader back to Telugu.
+function savedLang() {
+  try {
+    return localStorage.getItem(LANG_KEY) === "en" ? "en" : "te";
+  } catch {
+    return "te";
+  }
+}
+
 export default function App() {
-  const [lang, setLang] = useState("te");
+  const [lang, setLang] = useState(savedLang);
   const [activeTab, setActiveTabState] = useState(() => readLocation().tab);
   const [initialAction] = useState(() => readLocation().action);
 
@@ -64,6 +78,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // Storage unavailable: the choice just lasts until the next reload.
+    }
+  }, [lang]);
+
+  useEffect(() => {
     const route = routeForTab(activeTab);
     document.title = lang === "te" ? route.titleTe : route.titleEn;
     document.documentElement.lang = lang;
@@ -83,6 +105,7 @@ export default function App() {
         <Navigation activeTab={activeTab} setActiveTab={setActiveTab} t={t} />
 
         <main>
+          <ErrorBoundary key={activeTab} lang={lang}>
           <Suspense fallback={<div className="card">{lang === "te" ? "లోడ్ అవుతోంది…" : "Loading…"}</div>}>
           {activeTab === "home" && <HomeHub lang={lang} t={t} setActiveTab={setActiveTab} />}
           {activeTab === "temple" && <TempleHub lang={lang} t={t} initialAction={initialAction} />}
@@ -95,6 +118,7 @@ export default function App() {
           {activeTab === "directory" && <Directory lang={lang} t={t} />}
           {activeTab === "spandana" && <SpandanaHub lang={lang} t={t} />}
           </Suspense>
+          </ErrorBoundary>
         </main>
 
         {/* Floating quick-help widget */}

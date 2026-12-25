@@ -50,6 +50,7 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
     return typeof window !== "undefined" ? localStorage.getItem("nadipudi_gh_token") || "" : "";
   });
   const [syncStatus, setSyncStatus] = useState("");
+  const willPublish = githubToken.trim() !== "";
 
   const fileInputRef = useRef(null);
 
@@ -166,6 +167,8 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
       // 1. Save directly to IndexedDB (Instant client persistence with full video & photo playback)
       await saveLocalMediaItem(newItem);
 
+      let published = false;
+
       // 2. If GitHub Auto-Publish Token is provided, sync directly to GitHub Pages repository!
       if (githubToken.trim()) {
         setSyncStatus(isTe ? "GitHub కి అప్‌లోడ్ అవుతోంది..." : "Syncing to GitHub Pages...");
@@ -175,6 +178,7 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
             token: githubToken.trim(),
             itemToAdd: newItem
           });
+          published = true;
           setSyncStatus(
             isTe
               ? "✅ GitHub కి విజయవంతంగా సింక్ చేయబడింది! 1 నిమిషంలో లైవ్ వెబ్‌సైట్‌లో కనిపిస్తుంది."
@@ -191,9 +195,13 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
       }
 
       setSuccessMsg(
-        isTe
-          ? "✨ మీ ఫోటో/వీడియో విజయవంతంగా ఆలయ మాలికలో చేర్చబడింది!"
-          : "✨ Successfully added to Subramanyeswara Temple Gallery!"
+        published
+          ? isTe
+            ? "✨ మీ ఫోటో/వీడియో ఆలయ మాలికలో ప్రచురించబడింది!"
+            : "✨ Published to the temple gallery!"
+          : isTe
+            ? "✅ ఈ పరికరంలో మాత్రమే భద్రపరచబడింది. ఇతరులకు కనిపించదు."
+            : "✅ Saved on this device only. Other visitors cannot see it."
       );
 
       if (onMediaAdded) {
@@ -298,6 +306,16 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
               : "Directly capture photos, record video clips, or paste YouTube links"}
           </p>
         </div>
+
+        {/* Say plainly who will see the upload */}
+        {!willPublish && (
+          <p style={{ fontSize: "0.86rem", lineHeight: 1.6, color: "#fde047", background: "rgba(251, 191, 36, 0.1)", borderLeft: "4px solid #fbbf24", borderRadius: "8px", padding: "10px 12px", marginBottom: "16px" }}>
+            ⚠️{" "}
+            {isTe
+              ? "ఇక్కడ చేర్చినవి ఈ పరికరంలో, ఈ బ్రౌజర్‌లో మాత్రమే కనిపిస్తాయి; వెబ్‌సైట్‌లో ఇతరులకు కనిపించవు. అందరికీ ప్రచురించడం సైట్ నిర్వాహకులు మాత్రమే చేయగలరు."
+              : "What you add here is visible only in this browser on this device. Other visitors will not see it. Only the site's maintainer can publish for everyone."}
+          </p>
+        )}
 
         {/* Input Mode Switcher */}
         <div
