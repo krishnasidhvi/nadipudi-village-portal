@@ -25,6 +25,10 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v5
+        with:
+          # Runs can wait hours for the PC. Start from the latest main, not the
+          # commit from when the run was queued, or the push below is rejected.
+          ref: main
 
       # Node.js 22 is installed on the runner PC.
       - name: Show Node.js version
