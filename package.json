@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/postbuild.js",
+    "build:android": "vite build --mode android && cap sync android",
     "fetch-data": "node scripts/fetchLiveData.js",
     "lint": "oxlint",
     "preview": "vite preview",

@@ -2,6 +2,7 @@ import React, { Suspense, useState } from "react";
 import { MapPin, Box, Map as MapIcon, Navigation as NavIcon, Train, Plane, Waves, Mountain, PencilRuler, ExternalLink } from "lucide-react";
 import SourceNote from "./SourceNote";
 import VillageMap2D from "./VillageMap2D";
+import ErrorBoundary from "./ErrorBoundary";
 import {
   VILLAGE,
   TEMPLE,
@@ -78,9 +79,11 @@ export default function MapHub({ lang }) {
         {view === "2d" ? (
           <VillageMap2D lang={lang} />
         ) : (
-          <Suspense fallback={<div className="map3d-message">{isTe ? "3D పటం లోడ్ అవుతోంది…" : "Loading 3D view…"}</div>}>
-            <Village3D lang={lang} />
-          </Suspense>
+          <ErrorBoundary lang={lang}>
+            <Suspense fallback={<div className="map3d-message">{isTe ? "3D పటం లోడ్ అవుతోంది…" : "Loading 3D view…"}</div>}>
+              <Village3D lang={lang} />
+            </Suspense>
+          </ErrorBoundary>
         )}
 
         {view === "2d" ? (

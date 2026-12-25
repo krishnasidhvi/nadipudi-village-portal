@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   X,
   Camera,
@@ -18,12 +18,12 @@ import {
   syncMediaToGitHub
 } from "../utils/templeMediaStorage";
 
-export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, lang }) {
+export default function TempleMediaUploadModal({ onClose, onMediaAdded, lang }) {
   const isTe = lang === "te";
 
   // Tab: "file" (Photo/Video capture/upload) or "link" (YouTube / Drive / Web URL)
   const [activeMode, setActiveMode] = useState("file");
-  const [mediaType, setMediaType] = useState("photo"); // "photo" or "video"
+  const [fileType, setFileType] = useState("photo"); // "photo" or "video"
 
   // Form Fields
   const [titleTe, setTitleTe] = useState("");
@@ -36,8 +36,11 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
   // Media Data & Previews
   const [mediaDataUrl, setMediaDataUrl] = useState("");
   const [mediaFileName, setMediaFileName] = useState("");
-  const [previewThumbnail, setPreviewThumbnail] = useState("");
-  const [parsedEmbedUrl, setParsedEmbedUrl] = useState("");
+
+  // Worked out from the link itself, and kept apart from the chosen file, so
+  // switching between the two tabs never mixes them up.
+  const link = linkUrl.trim() ? parseMediaUrl(linkUrl) : null;
+  const linkType = link?.type === "image_url" ? "photo" : "video";
 
   // UI States
   const [isProcessing, setIsProcessing] = useState(false);
@@ -54,7 +57,10 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
 
   const fileInputRef = useRef(null);
 
-  if (!isOpen) return null;
+  // If the form is closed by hand first, the delayed close after saving must
+  // not close a form opened since.
+  const closeTimer = useRef(null);
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   // Handle Photo or Video Selection / Camera Capture
   const handleFileChange = async (e) => {
@@ -63,17 +69,18 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
 
     setErrorMsg("");
     setIsProcessing(true);
-    setMediaFileName(file.name);
+    setMediaDataUrl("");
+    setMediaFileName("");
 
     try {
       if (file.type.startsWith("image/")) {
-        setMediaType("photo");
+        setFileType("photo");
         // Compress client-side for rapid loading & smooth storage
         const compressed = await compressImageFile(file, 1600, 0.85);
         setMediaDataUrl(compressed);
-        setPreviewThumbnail(compressed);
+        setMediaFileName(file.name);
       } else if (file.type.startsWith("video/")) {
-        setMediaType("video");
+        setFileType("video");
         // Limit local video size to ~35MB to prevent memory exhaustion
         if (file.size > 40 * 1024 * 1024) {
           setErrorMsg(
@@ -86,7 +93,7 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
         }
         const dataUrl = await convertVideoToDataUrl(file);
         setMediaDataUrl(dataUrl);
-        setPreviewThumbnail("");
+        setMediaFileName(file.name);
       } else {
         setErrorMsg(isTe ? "దయచేసి ఫోటో లేదా వీడియో ఫైల్‌ను మాత్రమే ఎంచుకోండి." : "Please select an image or video file.");
       }
@@ -102,19 +109,6 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
   const handleLinkChange = (url) => {
     setLinkUrl(url);
     setErrorMsg("");
-    if (!url.trim()) {
-      setParsedEmbedUrl("");
-      setPreviewThumbnail("");
-      return;
-    }
-    const parsed = parseMediaUrl(url);
-    setParsedEmbedUrl(parsed.embedUrl);
-    setPreviewThumbnail(parsed.thumbnail || "");
-    if (parsed.type === "youtube" || parsed.type === "video_url" || parsed.type === "gdrive") {
-      setMediaType("video");
-    } else {
-      setMediaType("photo");
-    }
   };
 
   // Submit Handler
@@ -123,16 +117,19 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
     setErrorMsg("");
     setSuccessMsg("");
 
-    const hasMedia = activeMode === "file" ? !!mediaDataUrl : !!parsedEmbedUrl;
-    if (!hasMedia) {
+    const media =
+      activeMode === "file"
+        ? { type: fileType, url: mediaDataUrl, thumbnail: fileType === "photo" ? mediaDataUrl : "" }
+        : { type: linkType, url: link?.embedUrl, thumbnail: link?.thumbnail || "" };
+    if (!media.url) {
       setErrorMsg(
         isTe ? "దయచేసి ఒక ఫోటో లేదా వీడియోను ఎంచుకోండి లేదా లింక్ నమోదు చేయండి." : "Please upload a photo/video or enter a link."
       );
       return;
     }
 
-    if (!titleTe && !titleEn) {
-      setErrorMsg(isTe ? "దయచేసి శీర్షికను నమోదు చేయండి." : "Please enter a title.");
+    if (!titleTe.trim() && !titleEn.trim()) {
+      setErrorMsg(isTe ? "దయచేసి తెలుగులో లేదా ఆంగ్లంలో శీర్షికను నమోదు చేయండి." : "Please enter a title in Telugu or English.");
       return;
     }
 
@@ -145,11 +142,11 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
 
     const newItem = {
       id: `media-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-      type: mediaType,
+      type: media.type,
       titleTe: titleTe.trim() || titleEn.trim(),
       titleEn: titleEn.trim() || titleTe.trim(),
-      mediaUrl: activeMode === "file" ? mediaDataUrl : parsedEmbedUrl,
-      thumbnail: previewThumbnail || (mediaType === "photo" ? mediaDataUrl : ""),
+      mediaUrl: media.url,
+      thumbnail: media.thumbnail,
       category: category,
       categoryTe: categoriesMap[category]?.te || "భక్తుల సమర్పణ",
       categoryEn: categoriesMap[category]?.en || "Devotee Contribution",
@@ -208,8 +205,8 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
         onMediaAdded(newItem);
       }
 
-      // Reset form after short delay
-      setTimeout(() => {
+      // Close after a short delay, so the message can be read
+      closeTimer.current = setTimeout(() => {
         setIsProcessing(false);
         onClose();
       }, 1600);
@@ -444,7 +441,7 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
               {/* Media Preview */}
               {mediaDataUrl && (
                 <div style={{ marginTop: "14px", borderRadius: "12px", overflow: "hidden", border: "1.5px solid #ea580c" }}>
-                  {mediaType === "photo" ? (
+                  {fileType === "photo" ? (
                     <img
                       src={mediaDataUrl}
                       alt="Upload Preview"
@@ -492,10 +489,10 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
               </p>
 
               {/* Embed Preview */}
-              {parsedEmbedUrl && (
+              {link && (
                 <div style={{ marginTop: "12px", borderRadius: "12px", overflow: "hidden", border: "1.5px solid #ea580c" }}>
                   <iframe
-                    src={parsedEmbedUrl}
+                    src={link.embedUrl}
                     title="Video Preview"
                     allowFullScreen
                     style={{ width: "100%", height: "200px", border: "none", display: "block" }}
@@ -509,14 +506,13 @@ export default function TempleMediaUploadModal({ isOpen, onClose, onMediaAdded, 
           <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "20px" }}>
             <div>
               <label style={{ display: "block", fontSize: "0.84rem", fontWeight: "600", color: "#cbd5e1", marginBottom: "4px" }}>
-                {isTe ? "శీర్షిక (తెలుగులో):" : "Title (Telugu):"} *
+                {isTe ? "శీర్షిక (తెలుగులో లేదా ఆంగ్లంలో ఒకటి తప్పనిసరి):" : "Title (Telugu) — fill in this or the English title:"}
               </label>
               <input
                 type="text"
                 value={titleTe}
                 onChange={(e) => setTitleTe(e.target.value)}
                 placeholder={isTe ? "ఉదా: మార్గశిర షష్ఠి రథోత్సవ దృశ్యం" : "e.g. Margasira Shashti Rathotsavam"}
-                required
                 style={{
                   width: "100%",
                   padding: "10px 12px",

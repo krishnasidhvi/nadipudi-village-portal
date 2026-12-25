@@ -7,13 +7,14 @@ export default function SchemesHub({ lang, t }) {
   const [filter, setFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
+  const search = searchQuery.trim().toLowerCase();
   const filteredSchemes = govtSchemes.filter((scheme) => {
     const matchesFilter = filter === "all" || scheme.category === filter;
     const name = isTe ? scheme.nameTe : scheme.nameEn;
     const desc = isTe ? scheme.benefitTe : scheme.benefitEn;
     const matchesSearch =
-      name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      desc.toLowerCase().includes(searchQuery.toLowerCase());
+      name.toLowerCase().includes(search) ||
+      desc.toLowerCase().includes(search);
     return matchesFilter && matchesSearch;
   });
 
@@ -68,6 +69,25 @@ export default function SchemesHub({ lang, t }) {
           🏠 {t.filterHousing}
         </button>
       </div>
+
+      {filteredSchemes.length === 0 && (
+        <div className="card" role="status" style={{ marginBottom: "32px", borderStyle: "dashed", fontSize: "0.92rem", lineHeight: 1.6 }}>
+          <p style={{ marginBottom: "12px" }}>
+            {isTe
+              ? "మీ శోధనకు సరిపోయే పథకాలు కనిపించలేదు. వేరే పదంతో వెతకండి లేదా అన్ని పథకాలు చూడండి."
+              : "No schemes match your search. Try another word, or show all schemes."}
+          </p>
+          <button
+            className="btn-outline"
+            onClick={() => {
+              setSearchQuery("");
+              setFilter("all");
+            }}
+          >
+            {isTe ? "అన్ని పథకాలు చూపించు" : "Show all schemes"}
+          </button>
+        </div>
+      )}
 
       {/* Scheme Cards Grid */}
       <div className="grid-2" style={{ marginBottom: "32px" }}>

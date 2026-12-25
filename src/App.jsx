@@ -48,7 +48,7 @@ function savedLang() {
 export default function App() {
   const [lang, setLang] = useState(savedLang);
   const [activeTab, setActiveTabState] = useState(() => readLocation().tab);
-  const [initialAction] = useState(() => readLocation().action);
+  const [initialAction, setInitialAction] = useState(() => readLocation().action);
 
   const t = translations[lang];
 
@@ -73,6 +73,7 @@ export default function App() {
     if (window.location.pathname !== target) {
       window.history.pushState(null, "", target);
     }
+    setInitialAction(null); // a link's action applies only to the page it opened
     setActiveTabState(tab);
     window.scrollTo(0, 0);
   }, []);

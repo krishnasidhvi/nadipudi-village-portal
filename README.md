@@ -95,6 +95,10 @@ npm run build
 npm run fetch-data
 ```
 
+### Android app
+
+Needs Android Studio. `npm run build:android` builds the site for the app (into `dist-android/`) and copies it into the `android/` project; then open that folder in Android Studio to run or package it. Do not use the normal `npm run build` for the app: that version only works at the website's address.
+
 ---
 
 ## 📜 Disclaimer

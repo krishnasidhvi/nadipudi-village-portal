@@ -965,12 +965,14 @@ export default function TempleHub({ lang, t, initialAction }) {
       />
 
       {/* Mobile Media Upload Modal */}
-      <TempleMediaUploadModal
-        isOpen={isUploadModalOpen}
-        onClose={() => setIsUploadModalOpen(false)}
-        onMediaAdded={handleMediaAdded}
-        lang={lang}
-      />
+      {/* Mounted only while open, so it always starts with an empty form */}
+      {isUploadModalOpen && (
+        <TempleMediaUploadModal
+          onClose={() => setIsUploadModalOpen(false)}
+          onMediaAdded={handleMediaAdded}
+          lang={lang}
+        />
+      )}
 
       {/* Video / Photo High-Definition Lightbox Player */}
       <TempleMediaLightbox

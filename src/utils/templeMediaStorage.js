@@ -44,7 +44,8 @@ export async function getLocalMediaItems() {
       const req = store.getAll();
 
       req.onsuccess = () => {
-        resolve(req.result || []);
+        // Newest first, the same order as when an item is added.
+        resolve((req.result || []).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)));
       };
 
       req.onerror = () => {
@@ -151,9 +152,9 @@ export function parseMediaUrl(inputUrl) {
   if (!inputUrl) return { embedUrl: "", type: "unknown" };
   const url = inputUrl.trim();
 
-  // YouTube standard or short links
+  // YouTube standard or short links (v= may come after other parameters)
   // e.g. https://www.youtube.com/watch?v=XXXX or https://youtu.be/XXXX or shorts/XXXX
-  const ytRegex = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|live\/))([A-Za-z0-9_-]{11})/;
+  const ytRegex = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?(?:[^#\s]*&)?v=|shorts\/|live\/))([A-Za-z0-9_-]{11})/;
   const ytMatch = url.match(ytRegex);
   if (ytMatch && ytMatch[1]) {
     const vidId = ytMatch[1];

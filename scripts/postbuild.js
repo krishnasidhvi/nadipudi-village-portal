@@ -1,6 +1,7 @@
 // Runs after `vite build`. GitHub Pages has no URL rewriting, so each page gets
 // its own dist/<path>/index.html with the right title, description and
-// canonical link. Also writes sitemap.xml and a 404.html fallback.
+// canonical link. Also writes sitemap.xml and a 404.html fallback, and tells
+// the service worker which files this build has.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -49,5 +50,20 @@ const sitemap =
     .join("\n") +
   `\n</urlset>\n`;
 fs.writeFileSync(path.join(DIST, "sitemap.xml"), sitemap, "utf8");
+
+// Files saved on the first visit so the site opens offline. The 3D view, building
+// outlines and photos are large, so they are saved only once someone opens them.
+const assets = fs.readdirSync(path.join(DIST, "assets")).sort().map((f) => `assets/${f}`);
+const precache = assets.filter((f) => /\.(js|css)$/.test(f) && !/\/(Village3D|maplibre)/.test(f));
+precache.push(...assets.filter((f) => f.includes("/nadipudi_full_bg")));
+const entry = (template.match(/assets\/index-[^"]+\.js/) || [])[0];
+if (!entry) throw new Error("postbuild: main script not found in index.html");
+const swFile = path.join(DIST, "sw.js");
+const sw = replaceOnce(
+  fs.readFileSync(swFile, "utf8"),
+  /const BUILD = \{.*\};/,
+  `const BUILD = ${JSON.stringify({ entry, precache, assets })};`
+);
+fs.writeFileSync(swFile, sw, "utf8");
 
 console.log(`postbuild: wrote ${routes.length} pages, 404.html and sitemap.xml`);
